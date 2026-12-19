@@ -1,0 +1,45 @@
+// ============================================================================
+// Retail Sales & Revenue Intelligence System - Power BI DAX Measures
+// Table Name: superstore_cleaned (imported from data/superstore_cleaned.csv)
+// ============================================================================
+
+Total Sales =
+SUM(superstore_cleaned[Sales])
+
+Total Orders =
+DISTINCTCOUNT(superstore_cleaned[Order ID])
+
+Total Customers =
+DISTINCTCOUNT(superstore_cleaned[Customer ID])
+
+Total Line Items =
+COUNTROWS(superstore_cleaned)
+
+Average Order Value =
+DIVIDE([Total Sales], [Total Orders], 0)
+
+Avg Line Item Sales =
+AVERAGE(superstore_cleaned[Sales])
+
+Median Line Item Sales =
+MEDIAN(superstore_cleaned[Sales])
+
+Avg Shipping Days =
+AVERAGE(superstore_cleaned[Shipping Days])
+
+// Optional YoY Growth Measure (works with Order Year slicer or axis)
+Prior Year Sales =
+VAR CurrentYr = SELECTEDVALUE(superstore_cleaned[Order Year])
+RETURN
+IF(
+    NOT ISBLANK(CurrentYr),
+    CALCULATE(
+        [Total Sales],
+        REMOVEFILTERS(superstore_cleaned[Order Year]),
+        superstore_cleaned[Order Year] = CurrentYr - 1
+    ),
+    BLANK()
+)
+
+Sales YoY Growth % =
+DIVIDE([Total Sales] - [Prior Year Sales], [Prior Year Sales], BLANK())
